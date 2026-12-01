@@ -146,10 +146,13 @@ bool UsbDfuDevice::Find() {
       }
       const uint8_t* extra_desc = nullptr;
       const struct libusb_interface_descriptor* iface_desc;
+      // We use up to index #8 in iface_desc->extra to populate func_desc_.
+      const size_t max_used_extra_desc_index = 8;
       for (int k = 0; k < iface->num_altsetting; ++k) {
         iface_desc = &iface->altsetting[k];
         if (iface_desc->bInterfaceClass == LIBUSB_CLASS_APPLICATION &&
             iface_desc->bInterfaceSubClass == kInterfaceSubClassDfu &&
+            iface_desc->extra_length > max_used_extra_desc_index &&
             iface_desc->extra_length <= sizeof(func_desc_)) {
           extra_desc = iface_desc->extra;
           break;
